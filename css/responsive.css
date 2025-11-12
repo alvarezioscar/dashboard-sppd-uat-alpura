@@ -1,0 +1,4 @@
+@media (max-width: 768px) {
+    .header { flex-direction: column; text-align: center; }
+    .charts-grid { grid-template-columns: 1fr; }
+}

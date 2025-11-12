@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard UAT - Sistema SPPD Alpura - Monitoreo de Pruebas de Aceptación de Usuario">
+    <meta name="author" content="Alpura">
+    <title>Dashboard UAT - Alpura SPPD</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    
+    <!-- CSS Styles -->
+    <link rel="stylesheet" href="css/normalize.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/print.css">
+    
+    <!-- External Libraries CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>Cargando Dashboard...</p>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <div id="dashboard" class="dashboard-container">
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Dashboard UAT - Sistema SPPD</h1>
+                </div>
+                <p class="header-subtitle">Alpura - Monitoreo de Pruebas de Aceptación de Usuario</p>
+                <p class="header-update">Actualizado: <span id="lastUpdate">--</span></p>
+            </div>
+            <div class="header-logo">
+                <img src="images/alpura-logo.png" alt="Alpura Logo" id="alpuraLogo">
+            </div>
+        </header>
+
+        <!-- Controls Section -->
+        <section class="controls">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileMatriz" accept=".xlsx,.xls" />
+                <label for="fileMatriz" class="btn btn-primary">
+                    <i class="fas fa-folder-open"></i> Cargar Matriz de Pruebas
+                </label>
+            </div>
+            <div class="file-input-wrapper">
+                <input type="file" id="fileHallazgos" accept=".xlsx,.xls" />
+                <label for="fileHallazgos" class="btn btn-primary">
+                    <i class="fas fa-folder-open"></i> Cargar Hallazgos
+                </label>
+            </div>
+            <button class="btn btn-secondary" onclick="Dashboard.exportToPDF()">
+                <i class="fas fa-file-pdf"></i> Descargar Dashboard (PDF)
+            </button>
+            <div class="file-status" id="fileStatus">
+                <i class="fas fa-check-circle"></i> Archivos cargados correctamente
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="content">
+            
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Procesando datos...</p>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div id="dashboardContent">
+                
+                <!-- SECCIÓN 1: EJECUCIÓN DE PRUEBAS UAT -->
+                <section class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-flask"></i> Ejecución de Pruebas UAT</h2>
+                        <div class="section-divider"></div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid" id="metricsEjecucion">
+                        <!-- Metrics will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> Estado de Ejecución de Pruebas</h3>
+                            <div class="chart-container">
+                                <canvas id="chartEjecucion"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-bar"></i> Distribución por Tipo de Promoción</h3>
+                            <div class="chart-container">
+                                <canvas id="chartTipoPromocion"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-card">
+                        <h3><i class="fas fa-table"></i> Detalle por Tipo de Promoción</h3>
+                        <div class="table-responsive">
+                            <table id="tableTipoPromocion">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo de Promoción</th>
+                                        <th>Total</th>
+                                        <th>Exitosos</th>
+                                        <th>Fallidos</th>
+                                        <th>Sin Ejecutar</th>
+                                        <th>% Cobertura</th>
+                                        <th>% Éxito</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyTipoPromocion">
+                                    <!-- Rows will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Executive Summary -->
+                    <div class="executive-summary-card">
+                        <h3><i class="fas fa-file-alt"></i> Resumen Ejecutivo</h3>
+                        <div class="editable-content" contenteditable="true" id="resumenEjecutivo">
+                            <p><strong>Estado General:</strong> Se han definido 85 casos de prueba para el Sistema SPPD. A la fecha, se ha ejecutado el 28.2% de las pruebas planificadas.</p>
+                            <p><strong>Resultados Destacados:</strong> De las pruebas ejecutadas, el 66.7% han sido exitosas, lo que indica una calidad aceptable en las funcionalidades evaluadas hasta el momento.</p>
+                            <p><strong>Áreas de Oportunidad:</strong> Se identifican 8 casos fallidos que requieren atención prioritaria. La promoción ESP muestra el mejor rendimiento con 9 casos exitosos.</p>
+                            <p><strong>Próximos Pasos:</strong> Se recomienda priorizar la ejecución de las 61 pruebas pendientes para alcanzar una cobertura completa antes del cierre del UAT.</p>
+                        </div>
+                        <button class="btn btn-success" onclick="Dashboard.guardarResumen()">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN 2: HALLAZGOS -->
+                <section class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bug"></i> Hallazgos</h2>
+                        <div class="section-divider"></div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid" id="metricsHallazgos">
+                        <!-- Metrics will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Hallazgos por Prioridad</h3>
+                            <div class="chart-container">
+                                <canvas id="chartPrioridad"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-tasks"></i> Hallazgos por Estado</h3>
+                            <div class="chart-container">
+                                <canvas id="chartEstado"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-tag"></i> Hallazgos por Tipo de Promoción</h3>
+                            <div class="chart-container">
+                                <canvas id="chartHallazgosPromocion"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-cube"></i> Hallazgos por Módulo</h3>
+                            <div class="chart-container">
+                                <canvas id="chartModulo"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-cog"></i> Hallazgos por Tipo</h3>
+                            <div class="chart-container">
+                                <canvas id="chartTipoHallazgo"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-card">
+                        <h3><i class="fas fa-table"></i> Detalle de Hallazgos por Tipo de Promoción</h3>
+                        <div class="table-responsive">
+                            <table id="tableHallazgosPromocion">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo de Promoción</th>
+                                        <th>Total Hallazgos</th>
+                                        <th>Cerrados</th>
+                                        <th>Abiertos</th>
+                                        <th>% Tasa Cierre</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyHallazgosPromocion">
+                                    <!-- Rows will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Google Sheets Link -->
+                    <div class="btn-container">
+                        <a href="https://docs.google.com/spreadsheets/d/1vTF9fG6nKojdoYr9k25yq4wP4GQ6_WWzbQ_PEunXx2o/edit?usp=sharing" 
+                           target="_blank" 
+                           class="btn btn-google-sheets">
+                            <i class="fas fa-external-link-alt"></i> Ver Detalle Completo en Google Sheets
+                        </a>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p><strong>Alpura - Sistema SPPD UAT Dashboard</strong></p>
+            <p class="footer-description">Dashboard Interactivo de Pruebas de Aceptación de Usuario</p>
+            <p class="footer-features">
+                <i class="fas fa-chart-line"></i> Carga dinámica de datos • 
+                <i class="fas fa-file-pdf"></i> Exportación a PDF • 
+                <i class="fas fa-edit"></i> Resumen ejecutivo editable
+            </p>
+            <p class="footer-version">Versión 2.0.0 | © 2025 Alpura SPPD Project</p>
+        </footer>
+
+    </div>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/tables.js"></script>
+    <script src="js/fileHandler.js"></script>
+    <script src="js/pdfExporter.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

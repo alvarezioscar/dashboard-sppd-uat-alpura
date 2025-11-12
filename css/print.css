@@ -1,0 +1,4 @@
+@media print {
+    .controls, .btn-google-sheets { display: none !important; }
+    body { background: white !important; }
+}

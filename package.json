@@ -1,0 +1,14 @@
+{
+  "name": "dashboard-uat-alpura",
+  "version": "2.0.0",
+  "description": "Dashboard UAT Sistema SPPD Alpura",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "live-server .",
+    "build": "echo 'Build process'"
+  },
+  "keywords": ["dashboard", "uat", "testing", "alpura"],
+  "author": "Alpura",
+  "license": "PROPRIETARY"
+}
